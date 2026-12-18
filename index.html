@@ -2,246 +2,168 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GPU Shader Benchmark — Kiểm Tra Hiệu Năng 360°</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Volume Shader BM — GPU Benchmark 3D Mandelbulb</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <canvas id="gl-canvas"></canvas>
+  <canvas id="glCanvas" aria-label="3D Mandelbulb Volume Shader BM"></canvas>
 
-  <div class="hud-layer" id="hud-layer">
-    <!-- Top Left: Live Telemetry -->
-    <div class="panel telemetry hud-hideable">
-      <div class="brand-row">
-        <div class="brand-title">
-          <span class="pulse-dot" id="status-dot"></span>
-          GPU Shader Test
-        </div>
-        <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted);" id="angle-readout">0° / 18°</span>
-      </div>
-
-      <div class="fps-hero">
-        <div>
-          <span class="fps-value" id="fps-val">--</span><span class="fps-unit">FPS</span>
-        </div>
-        <div class="ft-badge">
-          <div class="ft-main" id="ft-val">-- ms</div>
-          <div class="ft-sub" id="ft-avg">TB: -- ms</div>
-        </div>
-      </div>
-
-      <div class="graph-wrap">
-        <canvas id="fps-graph"></canvas>
-      </div>
-
-      <div class="stats-grid">
-        <div class="stat-item">
-          <span class="stat-label">Độ p.giải</span>
-          <span class="stat-val" id="res-val">--</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-label">Tải điểm</span>
-          <span class="stat-val" id="mpix-val">-- MP/s</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-label">1% Low</span>
-          <span class="stat-val" id="low-val">--</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-label">Bước RM</span>
-          <span class="stat-val" id="steps-val">96</span>
-        </div>
-      </div>
-
-      <div class="gpu-info" id="gpu-info" title="Thông tin GPU">GPU: Đang nhận diện…</div>
+  <div class="hud-stats" id="hudStats">
+    <div class="hud-header">
+      <span class="brand">Volume Shader BM</span>
+      <span class="badge" id="presetBadge">CỰC NẶNG</span>
     </div>
-
-    <!-- Top Right: Actions -->
-    <div class="top-actions">
-      <button class="icon-btn primary hud-hideable" id="btn-bench" title="Chạy bài đo chuẩn 10 giây">
-        <span>⚡</span><span class="btn-label-hide-sm">Benchmark 10s</span>
-      </button>
-      <button class="icon-btn hud-hideable" id="btn-reset" title="Đặt lại góc nhìn 360° (Phím R)">
-        <span>↺</span><span class="btn-label-hide-sm">Đặt lại</span>
-      </button>
-      <button class="icon-btn hud-hideable" id="btn-settings" title="Bật/tắt bảng tùy chỉnh">
-        <span>⚙</span><span class="btn-label-hide-sm">Tùy chỉnh</span>
-      </button>
-      <button class="icon-btn" id="btn-hud" title="Ẩn/hiện giao diện (Phím H)">
-        <span id="hud-eye">👁</span>
-      </button>
-      <button class="icon-btn" id="btn-fullscreen" title="Toàn màn hình (Phím F)">
-        <span>⛶</span>
-      </button>
+    <div class="fps-row">
+      <span class="fps-value" id="fpsVal">--</span>
+      <span class="fps-unit">FPS</span>
+      <span class="ms-value" id="msVal">-- ms</span>
     </div>
-
-    <!-- Collapsible Settings Drawer -->
-    <div class="panel controls-drawer collapsed hud-hideable" id="controls-drawer">
-      <div class="control-group">
-        <div class="section-title">Mức tải Shader (Chất lượng)</div>
-        <div class="preset-grid" id="quality-presets">
-          <button class="seg-btn" data-q="0">Thấp</button>
-          <button class="seg-btn active" data-q="1">Vừa</button>
-          <button class="seg-btn" data-q="2">Cao</button>
-          <button class="seg-btn" data-q="3">Cực đại</button>
-        </div>
-      </div>
-
-      <div class="control-group">
-        <div class="section-title">Bảng màu (Color Palette)</div>
-        <div class="preset-grid" style="grid-template-columns: repeat(5, 1fr);" id="palette-presets">
-          <button class="seg-btn active" data-p="0" title="Cyber Neon">Cyber</button>
-          <button class="seg-btn" data-p="1" title="Vàng Dung Nham">Lava</button>
-          <button class="seg-btn" data-p="2" title="Băng Cực Quang">Ice</button>
-          <button class="seg-btn" data-p="3" title="Ngọc Lục Bảo">Toxic</button>
-          <button class="seg-btn" data-p="4" title="Vàng Hoàng Gia">Gold</button>
-        </div>
-      </div>
-
-      <div class="control-group">
-        <div class="slider-row">
-          <div class="slider-header">
-            <span>Tỷ lệ độ phân giải</span>
-            <span id="lbl-scale">1.00×</span>
-          </div>
-          <input type="range" id="rng-scale" min="0.5" max="2.0" step="0.05" value="1.0" />
-        </div>
-
-        <div class="slider-row">
-          <div class="slider-header">
-            <span>Độ phức tạp / Glow</span>
-            <span id="lbl-glow">1.00</span>
-          </div>
-          <input type="range" id="rng-glow" min="0.0" max="2.0" step="0.05" value="1.0" />
-        </div>
-
-        <div class="slider-row">
-          <div class="slider-header">
-            <span>Tốc độ chuyển động</span>
-            <span id="lbl-speed">1.00×</span>
-          </div>
-          <input type="range" id="rng-speed" min="0.0" max="2.5" step="0.05" value="1.0" />
-        </div>
-
-        <div class="slider-row">
-          <div class="slider-header">
-            <span>Khoảng cách Camera</span>
-            <span id="lbl-zoom">3.2</span>
-          </div>
-          <input type="range" id="rng-zoom" min="1.6" max="6.5" step="0.05" value="3.2" />
-        </div>
-      </div>
-
-      <div class="control-group">
-        <div class="section-title">Hiệu ứng & Điều khiển</div>
-        <div class="toggle-list">
-          <label class="toggle-row">
-            <span>Bóng đổ mềm & AO</span>
-            <input type="checkbox" id="chk-shadow" checked />
-            <span class="switch"></span>
-          </label>
-          <label class="toggle-row">
-            <span>Tự động xoay 360°</span>
-            <input type="checkbox" id="chk-autorotate" checked />
-            <span class="switch"></span>
-          </label>
-          <label class="toggle-row">
-            <span>Đảo chiều kéo chuột</span>
-            <input type="checkbox" id="chk-invert" />
-            <span class="switch"></span>
-          </label>
-          <label class="toggle-row">
-            <span>Tạm dừng Shader (Space)</span>
-            <input type="checkbox" id="chk-pause" />
-            <span class="switch"></span>
-          </label>
-        </div>
-      </div>
-
-      <div style="font-size:10.5px;color:var(--text-muted);line-height:1.45;border-top:1px solid rgba(148,163,184,0.14);padding-top:8px;">
-        Mẹo: Kéo chuột / vuốt tay để xoay 360° tự do. Lăn chuột hoặc chụm 2 ngón để phóng to / thu nhỏ. Nhấn đúp để đặt lại góc.
-      </div>
-    </div>
-
-    <!-- Bottom Scene Bar -->
-    <div class="panel scene-bar hud-hideable" id="scene-bar">
-      <button class="scene-btn active" data-scene="0"><span class="scene-key">1</span>Mandelbulb 3D</button>
-      <button class="scene-btn" data-scene="1"><span class="scene-key">2</span>Cầu Lỏng Chrome</button>
-      <button class="scene-btn" data-scene="2"><span class="scene-key">3</span>Đường Hầm Neon</button>
-      <button class="scene-btn" data-scene="3"><span class="scene-key">4</span>Hẻm Núi Vũ Trụ</button>
-      <button class="scene-btn" data-scene="4"><span class="scene-key">5</span>Tinh Thể Torus</button>
-    </div>
-
-    <div class="gesture-hint hud-hideable" id="gesture-hint">
-      ✋ Kéo hoặc vuốt để xoay 360° • Cuộn / chụm để zoom
+    <canvas id="sparkline" width="220" height="44"></canvas>
+    <div class="meta-grid">
+      <span>Res</span><span class="meta-val" id="resVal">--</span>
+      <span>Điểm số</span><span class="meta-val" id="scoreVal">--</span>
+      <span>GPU</span><span class="meta-val" id="gpuVal">Đang dò...</span>
     </div>
   </div>
 
-  <!-- Active Benchmark Progress -->
-  <div class="panel bench-banner" id="bench-banner">
-    <div class="bench-top">
-      <span id="bench-label">Đang chạy Benchmark 360°…</span>
-      <span style="font-family:var(--font-mono);color:var(--accent);" id="bench-time">10.0s</span>
-    </div>
-    <div class="bench-track">
-      <div class="bench-fill" id="bench-fill"></div>
-    </div>
+  <div class="hud-actions">
+    <button class="icon-btn active" id="btnAutoRotate" type="button" title="Bật/tắt tự động xoay 360°">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+        <polyline points="21 3 21 9 15 9" />
+      </svg>
+      <span class="btn-label">Tự xoay</span>
+    </button>
+
+    <button class="icon-btn" id="btnSettings" type="button" title="Cài đặt mức tải GPU">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3" />
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z" />
+      </svg>
+      <span class="btn-label">Stress Test</span>
+    </button>
+
+    <button class="icon-btn" id="btnFullscreen" type="button" title="Toàn màn hình">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 3 21 3 21 9" />
+        <polyline points="9 21 3 21 3 15" />
+        <line x1="21" y1="3" x2="14" y2="10" />
+        <line x1="3" y1="21" x2="10" y2="14" />
+      </svg>
+    </button>
   </div>
 
-  <!-- Benchmark Result Modal -->
-  <div class="modal-backdrop" id="result-modal">
+  <aside class="panel hidden" id="settingsPanel" aria-label="Cài đặt hiệu năng GPU">
+    <div class="panel-title">
+      <span>Mức tải GPU</span>
+      <span class="load-label" id="loadLabel">BM</span>
+    </div>
+
+    <div class="presets">
+      <button class="preset-btn" type="button" data-preset="light">Nhẹ</button>
+      <button class="preset-btn" type="button" data-preset="high">Cao</button>
+      <button class="preset-btn active" type="button" data-preset="bm">Cực nặng (BM)</button>
+      <button class="preset-btn" type="button" data-preset="ultra">Hủy diệt</button>
+    </div>
+
+    <div class="control">
+      <div class="control-label">
+        <span>Độ phân giải (Scale)</span>
+        <span class="control-value" id="lblScale">1.25×</span>
+      </div>
+      <input type="range" id="rngScale" min="0.5" max="2.5" step="0.05" value="1.25" />
+    </div>
+
+    <div class="control">
+      <div class="control-label">
+        <span>Số bước Raymarch</span>
+        <span class="control-value" id="lblSteps">180</span>
+      </div>
+      <input type="range" id="rngSteps" min="64" max="360" step="8" value="180" />
+    </div>
+
+    <div class="control">
+      <div class="control-label">
+        <span>Độ lặp Fractal</span>
+        <span class="control-value" id="lblIter">12</span>
+      </div>
+      <input type="range" id="rngIter" min="6" max="22" step="1" value="12" />
+    </div>
+
+    <div class="control">
+      <div class="control-label">
+        <span>Bậc Mandelbulb (Power)</span>
+        <span class="control-value" id="lblPower">8.0</span>
+      </div>
+      <input type="range" id="rngPower" min="4" max="12" step="0.1" value="8.0" />
+    </div>
+
+    <div class="control">
+      <div class="control-label">
+        <span>Tốc độ tự xoay</span>
+        <span class="control-value" id="lblSpeed">0.45</span>
+      </div>
+      <input type="range" id="rngSpeed" min="0.05" max="2.0" step="0.05" value="0.45" />
+    </div>
+
+    <label class="toggle-row">
+      <span>Bóng đổ mềm &amp; AO siêu nặng</span>
+      <input type="checkbox" id="chkAO" checked />
+    </label>
+
+    <label class="toggle-row">
+      <span>Supersampling 4× (Đốt GPU)</span>
+      <input type="checkbox" id="chkSSAA" />
+    </label>
+
+    <label class="toggle-row">
+      <span>Morphing nhịp thở nhẹ</span>
+      <input type="checkbox" id="chkMorph" />
+    </label>
+
+    <div class="panel-footer">
+      <button class="secondary-btn" id="btnResetCam" type="button">Đặt lại góc nhìn</button>
+      <button class="secondary-btn" id="btnToggleHUD" type="button">Ẩn FPS (H)</button>
+    </div>
+  </aside>
+
+  <div class="hint" id="hint">Kéo tay/chuột xoay 360° • Cuộn/Chụm để phóng to • Nhấp đúp để đặt lại</div>
+
+  <div class="modal-backdrop" id="ultraModal" role="dialog" aria-modal="true" aria-labelledby="ultraModalTitle">
     <div class="modal-card">
-      <div class="modal-head">
-        <div>
-          <div class="modal-title">Kết quả Benchmark GPU</div>
-          <div class="modal-sub" id="res-meta">--</div>
+      <div class="modal-header">
+        <div class="modal-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
         </div>
-        <button class="icon-btn" id="btn-close-modal" style="height:30px;padding:0 9px;">✕</button>
+        <h2 class="modal-title" id="ultraModalTitle">Cảnh báo chế độ Hủy diệt</h2>
       </div>
-
-      <div class="score-box">
-        <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">Điểm GPU Ước Tính</div>
-        <div class="score-num" id="res-score">0</div>
-        <div class="score-tier" id="res-tier">--</div>
+      <div class="modal-body">
+        <p>Chế độ này sẽ ép GPU chạy ở mức tải tối đa, có thể gây giật lag nặng, đứng máy tạm thời, nóng máy và hao pin nhanh trên điện thoại hoặc máy tính cấu hình yếu.</p>
+        <div class="modal-specs">Scale 1.75× • 280 bước • 18 lần lặp • AO + SSAA 4×</div>
+        <p>Bạn có chắc chắn muốn kích hoạt chế độ <strong>Hủy diệt</strong> không?</p>
       </div>
-
-      <div class="result-grid">
-        <div class="result-cell">
-          <div class="lbl">FPS Trung bình</div>
-          <div class="val" id="res-avg-fps">--</div>
-        </div>
-        <div class="result-cell">
-          <div class="lbl">FPS 1% Low</div>
-          <div class="val" id="res-low-fps">--</div>
-        </div>
-        <div class="result-cell">
-          <div class="lbl">Thấp nhất / Cao nhất</div>
-          <div class="val" id="res-minmax">--</div>
-        </div>
-        <div class="result-cell">
-          <div class="lbl">Frame Time TB</div>
-          <div class="val" id="res-ft">--</div>
-        </div>
-      </div>
-
       <div class="modal-actions">
-        <button class="icon-btn" id="btn-copy-result">📋 Sao chép báo cáo</button>
-        <button class="icon-btn primary" id="btn-rerun">↻ Chạy lại</button>
+        <button class="btn-cancel" id="btnUltraCancel" type="button">Hủy bỏ</button>
+        <button class="btn-danger" id="btnUltraConfirm" type="button">Xác nhận kích hoạt</button>
       </div>
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
-
-  <div class="fallback" id="webgl-fallback">
-    <div class="panel" style="max-width:420px;padding:24px;">
-      <h2 style="margin-bottom:8px;font-size:18px;">Không hỗ trợ WebGL</h2>
-      <p style="font-size:13px;color:var(--text-muted);line-height:1.5;">
-        Trình duyệt hoặc thiết bị của bạn chưa bật tăng tốc phần cứng WebGL. Hãy bật tăng tốc phần cứng GPU hoặc thử trình duyệt Chrome / Safari / Edge mới nhất.
+  <div class="error-banner" id="errorBanner">
+    <div class="error-card">
+      <h2>Không hỗ trợ WebGL</h2>
+      <p id="errorText">
+        Trình duyệt hoặc thiết bị của bạn hiện chưa bật tăng tốc phần cứng WebGL để chạy Volume Shader BM.
       </p>
     </div>
   </div>
 
+  <script src="shader.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
