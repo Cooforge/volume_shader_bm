@@ -285,6 +285,25 @@ html, body {
   border-color: rgba(251, 113, 133, 0.75);
 }
 
+/* "Reach the limit": full-width top tier, amber → red so it reads as the most extreme */
+.preset-btn[data-preset="limit"] {
+  grid-column: 1 / -1;
+  border-color: rgba(251, 191, 36, 0.4);
+  color: #fde68a;
+  letter-spacing: 0.02em;
+}
+
+.preset-btn[data-preset="limit"]:hover {
+  background: rgba(251, 191, 36, 0.14);
+}
+
+.preset-btn[data-preset="limit"].active {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.42), rgba(225, 29, 72, 0.45));
+  border-color: rgba(251, 191, 36, 0.9);
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.3);
+}
+
 .control {
   display: flex;
   flex-direction: column;
@@ -540,7 +559,44 @@ input[type="range"]::-moz-range-thumb {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
   animation: modalPop 0.18s ease-out;
+}
+
+/* Reach-the-limit variant: amber hazard styling, distinct from the red Destroyer dialog */
+.modal-card--limit {
+  position: relative;
+  padding-top: 28px;
+  border-color: rgba(251, 191, 36, 0.7);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.8), 0 0 46px rgba(245, 158, 11, 0.22);
+}
+
+.modal-card--limit::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: repeating-linear-gradient(-45deg, #fbbf24 0 10px, #1c1917 10px 20px);
+}
+
+.modal-card--limit .modal-icon {
+  background: rgba(251, 191, 36, 0.16);
+  border-color: rgba(251, 191, 36, 0.55);
+  color: var(--warn);
+}
+
+.modal-card--limit .modal-title {
+  color: #fef3c7;
+}
+
+.modal-card--limit .modal-specs {
+  background: rgba(251, 191, 36, 0.08);
+  border-color: rgba(251, 191, 36, 0.28);
+  color: #fde68a;
 }
 
 @keyframes modalPop {
@@ -591,6 +647,14 @@ input[type="range"]::-moz-range-thumb {
   background: rgba(244, 63, 94, 0.1);
   border: 1px solid rgba(251, 113, 133, 0.25);
   color: #fecdd3;
+}
+
+.modal-specs .spec-line {
+  display: block;
+}
+
+.modal-specs .spec-line + .spec-line {
+  margin-top: 4px;
 }
 
 .modal-actions {

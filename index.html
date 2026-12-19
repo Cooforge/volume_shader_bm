@@ -65,6 +65,7 @@
       <button class="preset-btn" type="button" data-preset="high" data-i18n="presetHigh">Cao</button>
       <button class="preset-btn active" type="button" data-preset="bm" data-i18n="presetBm">Cực nặng (BM)</button>
       <button class="preset-btn" type="button" data-preset="ultra" data-i18n="presetUltra">Hủy diệt</button>
+      <button class="preset-btn" type="button" data-preset="limit" data-i18n="presetLimit">Đạt giới hạn</button>
     </div>
 
     <div class="control">
@@ -166,6 +167,34 @@
       <div class="modal-actions">
         <button class="btn-cancel" id="btnUltraCancel" type="button" data-i18n="modalCancel">Hủy bỏ</button>
         <button class="btn-danger" id="btnUltraConfirm" type="button" data-i18n="modalConfirm">Xác nhận kích hoạt</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="limitModal" role="alertdialog" aria-modal="true" aria-labelledby="limitModalTitle" aria-describedby="limitModalBody">
+    <div class="modal-card modal-card--limit">
+      <div class="modal-header">
+        <div class="modal-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+        </div>
+        <h2 class="modal-title" id="limitModalTitle" data-i18n="limitModalTitle">Cảnh báo chế độ Đạt giới hạn</h2>
+      </div>
+      <div class="modal-body" id="limitModalBody">
+        <p data-i18n="limitModalBody">Chế độ này đẩy mọi thông số lên mức tối đa của thanh trượt và ép GPU chạy hết công suất. Máy có thể giật lag cực nặng, đơ hình, treo trình duyệt, nóng máy và hao pin rất nhanh — nhất là trên điện thoại hoặc máy cấu hình yếu. Nếu trang bị treo, hãy đóng tab hoặc tải lại trang.</p>
+        <!-- Filled by script.js with the real values for this screen -->
+        <div class="modal-specs">
+          <span class="spec-line" id="limitSpecs"></span>
+          <span class="spec-line" id="limitRes"></span>
+        </div>
+        <p data-i18n-html="limitModalConfirmText">Bạn có chắc chắn muốn đạt tới <strong>giới hạn tối đa</strong> không?</p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="btnLimitCancel" type="button" data-i18n="modalCancel">Hủy bỏ</button>
+        <button class="btn-danger" id="btnLimitConfirm" type="button" data-i18n="modalConfirm">Xác nhận kích hoạt</button>
       </div>
     </div>
   </div>

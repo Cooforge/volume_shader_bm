@@ -32,6 +32,7 @@ const TRANSLATIONS = {
     presetHigh: 'Cao',
     presetBm: 'Cực nặng (BM)',
     presetUltra: 'Hủy diệt',
+    presetLimit: 'Đạt giới hạn',
 
     ctrlScale: 'Độ phân giải (Scale)',
     ctrlSteps: 'Số bước Raymarch',
@@ -56,6 +57,13 @@ const TRANSLATIONS = {
     modalCancel: 'Hủy bỏ',
     modalConfirm: 'Xác nhận kích hoạt',
 
+    limitModalTitle: 'Cảnh báo chế độ Đạt giới hạn',
+    limitModalBody: 'Chế độ này đẩy mọi thông số lên mức tối đa của thanh trượt và ép GPU chạy hết công suất. Máy có thể giật lag cực nặng, đơ hình, treo trình duyệt, nóng máy và hao pin rất nhanh — nhất là trên điện thoại hoặc máy cấu hình yếu. Nếu trang bị treo, hãy đóng tab hoặc tải lại trang.',
+    // {scale} {steps} {iter} {w} {h} {mp} are filled in by script.js
+    limitSpecs: 'Scale {scale}× • {steps} bước • {iter} lần lặp • AO + SSAA 4×', // NBSP keeps "SSAA 4×" together when wrapping
+    limitRes: 'Độ phân giải kết xuất: {w} × {h} ({mp} MP)',
+    limitModalConfirmText: 'Bạn có chắc chắn muốn đạt tới <strong>giới hạn tối đa</strong> không?',
+
     errorTitle: 'Không hỗ trợ WebGL',
     errorText: 'Trình duyệt hoặc thiết bị của bạn hiện chưa bật tăng tốc phần cứng WebGL để chạy Volume Shader BM.',
 
@@ -63,12 +71,14 @@ const TRANSLATIONS = {
     'badge.high': 'CAO',
     'badge.bm': 'CỰC NẶNG',
     'badge.ultra': 'HỦY DIỆT',
+    'badge.limit': 'GIỚI HẠN',
     'badge.custom': 'TÙY CHỈNH',
 
     'short.light': 'Light',
     'short.high': 'High',
     'short.bm': 'BM',
     'short.ultra': 'Ultra',
+    'short.limit': 'Limit',
     'short.custom': 'Custom'
   },
 
@@ -95,6 +105,7 @@ const TRANSLATIONS = {
     presetHigh: 'High',
     presetBm: 'Extreme (BM)',
     presetUltra: 'Destroyer',
+    presetLimit: 'Reach the limit',
 
     ctrlScale: 'Resolution (Scale)',
     ctrlSteps: 'Raymarch steps',
@@ -119,6 +130,12 @@ const TRANSLATIONS = {
     modalCancel: 'Cancel',
     modalConfirm: 'Confirm activation',
 
+    limitModalTitle: 'Reach-the-limit mode warning',
+    limitModalBody: 'This mode pushes every setting to its slider maximum and forces the GPU to run at full power. It may cause extreme lag, frozen frames, a hung browser, overheating and very fast battery drain — especially on phones or low-end computers. If the page freezes, close the tab or reload it.',
+    limitSpecs: 'Scale {scale}× • {steps} steps • {iter} iterations • AO + SSAA 4×',
+    limitRes: 'Render resolution: {w} × {h} ({mp} MP)',
+    limitModalConfirmText: 'Are you sure you want to <strong>reach the limit</strong>?',
+
     errorTitle: 'WebGL not supported',
     errorText: 'Your browser or device does not currently have WebGL hardware acceleration enabled, so Volume Shader BM cannot run.',
 
@@ -126,12 +143,14 @@ const TRANSLATIONS = {
     'badge.high': 'HIGH',
     'badge.bm': 'EXTREME',
     'badge.ultra': 'DESTROYER',
+    'badge.limit': 'LIMIT',
     'badge.custom': 'CUSTOM',
 
     'short.light': 'Light',
     'short.high': 'High',
     'short.bm': 'BM',
     'short.ultra': 'Ultra',
+    'short.limit': 'Limit',
     'short.custom': 'Custom'
   },
 
@@ -158,6 +177,7 @@ const TRANSLATIONS = {
     presetHigh: '高',
     presetBm: '极重 (BM)',
     presetUltra: '毁灭',
+    presetLimit: '触及极限',
 
     ctrlScale: '分辨率 (Scale)',
     ctrlSteps: '光线步进次数',
@@ -182,6 +202,12 @@ const TRANSLATIONS = {
     modalCancel: '取消',
     modalConfirm: '确认启用',
 
+    limitModalTitle: '触及极限模式警告',
+    limitModalBody: '此模式会将所有参数拉到滑块最大值，并迫使 GPU 满负荷运行。可能导致严重卡顿、画面冻结、浏览器无响应、发热和电量快速消耗，在手机或低配电脑上尤其明显。如果页面卡死，请关闭标签页或重新加载。',
+    limitSpecs: '缩放 {scale}× • {steps} 步 • {iter} 次迭代 • AO + SSAA 4×',
+    limitRes: '渲染分辨率：{w} × {h}（{mp} MP）',
+    limitModalConfirmText: '确定要<strong>触及极限</strong>吗？',
+
     errorTitle: '不支持 WebGL',
     errorText: '您的浏览器或设备尚未启用 WebGL 硬件加速，无法运行 Volume Shader BM。',
 
@@ -189,12 +215,14 @@ const TRANSLATIONS = {
     'badge.high': '高',
     'badge.bm': '极重',
     'badge.ultra': '毁灭',
+    'badge.limit': '极限',
     'badge.custom': '自定义',
 
     'short.light': '轻量',
     'short.high': '高',
     'short.bm': 'BM',
     'short.ultra': '毁灭',
+    'short.limit': '极限',
     'short.custom': '自定义'
   }
 };

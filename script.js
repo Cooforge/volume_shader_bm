@@ -98,8 +98,13 @@
     light: { scale: 0.75, steps: 96, iter: 8, ao: false, ssaa: false },
     high: { scale: 1.0, steps: 144, iter: 10, ao: true, ssaa: false },
     bm: { scale: 1.25, steps: 180, iter: 12, ao: true, ssaa: false },
-    ultra: { scale: 1.75, steps: 280, iter: 18, ao: true, ssaa: true }
+    ultra: { scale: 1.75, steps: 280, iter: 18, ao: true, ssaa: true },
+    // Absolute ceiling: every slider at its maximum (see index.html) + AO + 4× SSAA
+    limit: { scale: 2.5, steps: 360, iter: 22, ao: true, ssaa: true }
   };
+
+  // Heavier presets rank higher; those with a warning dialog must be confirmed first
+  const LOAD_RANK = { light: 0, high: 1, bm: 2, ultra: 3, limit: 4 };
 
   const state = {
     preset: 'bm',
@@ -235,28 +240,97 @@
     resize();
   }
 
-  const ultraModal = document.getElementById('ultraModal');
-  const btnUltraCancel = document.getElementById('btnUltraCancel');
-  const btnUltraConfirm = document.getElementById('btnUltraConfirm');
+  // ── Confirm / Cancel warning dialogs for the heavy presets (Destroyer, Limit) ──
+  function createConfirmModal(modalEl, cancelBtn, confirmBtn, onConfirm, onOpen) {
+    let returnFocus = null;
 
-  function closeUltraModal() {
-    ultraModal.classList.remove('show');
+    function isOpen() {
+      return modalEl.classList.contains('show');
+    }
+
+    function open(opener) {
+      returnFocus = opener || null;
+      if (onOpen) onOpen();
+      modalEl.classList.add('show');
+      // Cancel is the safe default, so a stray Enter/Space can never confirm
+      cancelBtn.focus();
+    }
+
+    function close() {
+      modalEl.classList.remove('show');
+      if (returnFocus) returnFocus.focus();
+      returnFocus = null;
+    }
+
+    cancelBtn.addEventListener('click', close);
+    confirmBtn.addEventListener('click', () => {
+      close();
+      onConfirm();
+    });
+    // Clicking the dimmed backdrop counts as Cancel
+    modalEl.addEventListener('click', (e) => {
+      if (e.target === modalEl) close();
+    });
+    // Keep Tab focus inside the dialog
+    modalEl.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab') return;
+      if (e.shiftKey && document.activeElement === cancelBtn) {
+        e.preventDefault();
+        confirmBtn.focus();
+      } else if (!e.shiftKey && document.activeElement === confirmBtn) {
+        e.preventDefault();
+        cancelBtn.focus();
+      }
+    });
+
+    return { open, close, isOpen };
   }
 
-  btnUltraCancel.addEventListener('click', closeUltraModal);
-  btnUltraConfirm.addEventListener('click', () => {
-    closeUltraModal();
-    applyPreset('ultra');
-  });
-  ultraModal.addEventListener('click', (e) => {
-    if (e.target === ultraModal) closeUltraModal();
-  });
+  const ultraModal = createConfirmModal(
+    document.getElementById('ultraModal'),
+    document.getElementById('btnUltraCancel'),
+    document.getElementById('btnUltraConfirm'),
+    () => applyPreset('ultra')
+  );
+
+  // "Reach the limit" shows the real numbers it will use on this screen
+  const limitSpecsEl = document.getElementById('limitSpecs');
+  const limitResEl = document.getElementById('limitRes');
+
+  function fmt(key, vars) {
+    return I18n.t(key).replace(/\{(\w+)\}/g, (m, name) => (name in vars ? vars[name] : m));
+  }
+
+  function renderLimitInfo() {
+    const p = PRESETS.limit;
+    const w = Math.max(1, Math.floor(window.innerWidth * p.scale));
+    const h = Math.max(1, Math.floor(window.innerHeight * p.scale));
+    limitSpecsEl.textContent = fmt('limitSpecs', { scale: p.scale.toFixed(2), steps: p.steps, iter: p.iter });
+    limitResEl.textContent = fmt('limitRes', { w: w, h: h, mp: ((w * h) / 1e6).toFixed(1) });
+  }
+
+  const limitModal = createConfirmModal(
+    document.getElementById('limitModal'),
+    document.getElementById('btnLimitCancel'),
+    document.getElementById('btnLimitConfirm'),
+    () => applyPreset('limit'),
+    renderLimitInfo
+  );
+
+  const CONFIRM_MODALS = { ultra: ultraModal, limit: limitModal };
+
+  function needsConfirm(target) {
+    if (!CONFIRM_MODALS[target] || state.preset === target) return false;
+    // Stepping down from a heavier preset is safe; from 'custom' we can't tell, so ask
+    const from = LOAD_RANK[state.preset];
+    return from === undefined || from < LOAD_RANK[target];
+  }
 
   presetBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       const target = btn.dataset.preset;
-      if (target === 'ultra' && state.preset !== 'ultra') {
-        ultraModal.classList.add('show');
+      if (needsConfirm(target)) {
+        CONFIRM_MODALS[target].open(btn);
         return;
       }
       applyPreset(target);
@@ -350,8 +424,10 @@
   btnToggleHUD.addEventListener('click', toggleHUD);
 
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && ultraModal.classList.contains('show')) {
-      closeUltraModal();
+    // While a warning is showing: Esc cancels, every other shortcut is ignored
+    const openModal = Object.values(CONFIRM_MODALS).find(m => m.isOpen());
+    if (openModal) {
+      if (e.key === 'Escape') openModal.close();
       return;
     }
     if (e.key === 'h' || e.key === 'H') toggleHUD();
@@ -473,6 +549,7 @@
   I18n.onChange(() => {
     syncUI();
     updateHudButton();
+    if (limitModal.isOpen()) renderLimitInfo();
   });
 
   function render(now) {
