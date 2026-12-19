@@ -21,30 +21,30 @@
     </div>
     <canvas id="sparkline" width="220" height="44"></canvas>
     <div class="meta-grid">
-      <span>Res</span><span class="meta-val" id="resVal">--</span>
-      <span>Điểm số</span><span class="meta-val" id="scoreVal">--</span>
-      <span>GPU</span><span class="meta-val" id="gpuVal">Đang dò...</span>
+      <span data-i18n="metaRes">Res</span><span class="meta-val" id="resVal">--</span>
+      <span data-i18n="metaScore">Điểm số</span><span class="meta-val" id="scoreVal">--</span>
+      <span data-i18n="metaGpu">GPU</span><span class="meta-val" id="gpuVal" data-i18n="gpuDetecting">Đang dò...</span>
     </div>
   </div>
 
   <div class="hud-actions">
-    <button class="icon-btn active" id="btnAutoRotate" type="button" title="Bật/tắt tự động xoay 360°">
+    <button class="icon-btn active" id="btnAutoRotate" type="button" title="Bật/tắt tự động xoay 360°" data-i18n-title="autoRotateTitle">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M21 12a9 9 0 1 1-2.64-6.36" />
         <polyline points="21 3 21 9 15 9" />
       </svg>
-      <span class="btn-label">Tự xoay</span>
+      <span class="btn-label" data-i18n="autoRotate">Tự xoay</span>
     </button>
 
-    <button class="icon-btn" id="btnSettings" type="button" title="Cài đặt mức tải GPU">
+    <button class="icon-btn" id="btnSettings" type="button" title="Cài đặt mức tải GPU" data-i18n-title="settingsTitle">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="3" />
         <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z" />
       </svg>
-      <span class="btn-label">Stress Test</span>
+      <span class="btn-label" data-i18n="stressTest">Stress Test</span>
     </button>
 
-    <button class="icon-btn" id="btnFullscreen" type="button" title="Toàn màn hình">
+    <button class="icon-btn" id="btnFullscreen" type="button" title="Toàn màn hình" data-i18n-title="fullscreenTitle">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <polyline points="15 3 21 3 21 9" />
         <polyline points="9 21 3 21 3 15" />
@@ -54,22 +54,22 @@
     </button>
   </div>
 
-  <aside class="panel hidden" id="settingsPanel" aria-label="Cài đặt hiệu năng GPU">
+  <aside class="panel hidden" id="settingsPanel" aria-label="Cài đặt hiệu năng GPU" data-i18n-aria="panelAria">
     <div class="panel-title">
-      <span>Mức tải GPU</span>
+      <span data-i18n="panelTitle">Mức tải GPU</span>
       <span class="load-label" id="loadLabel">BM</span>
     </div>
 
     <div class="presets">
-      <button class="preset-btn" type="button" data-preset="light">Nhẹ</button>
-      <button class="preset-btn" type="button" data-preset="high">Cao</button>
-      <button class="preset-btn active" type="button" data-preset="bm">Cực nặng (BM)</button>
-      <button class="preset-btn" type="button" data-preset="ultra">Hủy diệt</button>
+      <button class="preset-btn" type="button" data-preset="light" data-i18n="presetLight">Nhẹ</button>
+      <button class="preset-btn" type="button" data-preset="high" data-i18n="presetHigh">Cao</button>
+      <button class="preset-btn active" type="button" data-preset="bm" data-i18n="presetBm">Cực nặng (BM)</button>
+      <button class="preset-btn" type="button" data-preset="ultra" data-i18n="presetUltra">Hủy diệt</button>
     </div>
 
     <div class="control">
       <div class="control-label">
-        <span>Độ phân giải (Scale)</span>
+        <span data-i18n="ctrlScale">Độ phân giải (Scale)</span>
         <span class="control-value" id="lblScale">1.25×</span>
       </div>
       <input type="range" id="rngScale" min="0.5" max="2.5" step="0.05" value="1.25" />
@@ -77,7 +77,7 @@
 
     <div class="control">
       <div class="control-label">
-        <span>Số bước Raymarch</span>
+        <span data-i18n="ctrlSteps">Số bước Raymarch</span>
         <span class="control-value" id="lblSteps">180</span>
       </div>
       <input type="range" id="rngSteps" min="64" max="360" step="8" value="180" />
@@ -85,7 +85,7 @@
 
     <div class="control">
       <div class="control-label">
-        <span>Độ lặp Fractal</span>
+        <span data-i18n="ctrlIter">Độ lặp Fractal</span>
         <span class="control-value" id="lblIter">12</span>
       </div>
       <input type="range" id="rngIter" min="6" max="22" step="1" value="12" />
@@ -93,7 +93,7 @@
 
     <div class="control">
       <div class="control-label">
-        <span>Bậc Mandelbulb (Power)</span>
+        <span data-i18n="ctrlPower">Bậc Mandelbulb (Power)</span>
         <span class="control-value" id="lblPower">8.0</span>
       </div>
       <input type="range" id="rngPower" min="4" max="12" step="0.1" value="8.0" />
@@ -101,34 +101,50 @@
 
     <div class="control">
       <div class="control-label">
-        <span>Tốc độ tự xoay</span>
+        <span data-i18n="ctrlSpeed">Tốc độ tự xoay</span>
         <span class="control-value" id="lblSpeed">0.45</span>
       </div>
       <input type="range" id="rngSpeed" min="0.05" max="2.0" step="0.05" value="0.45" />
     </div>
 
     <label class="toggle-row">
-      <span>Bóng đổ mềm &amp; AO siêu nặng</span>
+      <span data-i18n="toggleAO">Bóng đổ mềm &amp; AO siêu nặng</span>
       <input type="checkbox" id="chkAO" checked />
     </label>
 
     <label class="toggle-row">
-      <span>Supersampling 4× (Đốt GPU)</span>
+      <span data-i18n="toggleSSAA">Supersampling 4× (Đốt GPU)</span>
       <input type="checkbox" id="chkSSAA" />
     </label>
 
     <label class="toggle-row">
-      <span>Morphing nhịp thở nhẹ</span>
+      <span data-i18n="toggleMorph">Morphing nhịp thở nhẹ</span>
       <input type="checkbox" id="chkMorph" />
     </label>
 
     <div class="panel-footer">
-      <button class="secondary-btn" id="btnResetCam" type="button">Đặt lại góc nhìn</button>
+      <button class="secondary-btn" id="btnResetCam" type="button" data-i18n="resetCam">Đặt lại góc nhìn</button>
       <button class="secondary-btn" id="btnToggleHUD" type="button">Ẩn FPS (H)</button>
     </div>
   </aside>
 
-  <div class="hint" id="hint">Kéo tay/chuột xoay 360° • Cuộn/Chụm để phóng to • Nhấp đúp để đặt lại</div>
+  <div class="hint" id="hint" data-i18n="hint">Kéo tay/chuột xoay 360° • Cuộn/Chụm để phóng to • Nhấp đúp để đặt lại</div>
+
+  <div class="lang-switch" id="langSwitch">
+    <div class="lang-menu hidden" id="langMenu" role="menu">
+      <button class="lang-item" type="button" role="menuitemradio" aria-checked="false" data-lang="vi">Tiếng Việt</button>
+      <button class="lang-item" type="button" role="menuitemradio" aria-checked="false" data-lang="en">English</button>
+      <button class="lang-item" type="button" role="menuitemradio" aria-checked="false" data-lang="zh">中文</button>
+    </div>
+    <button class="icon-btn" id="btnLang" type="button" aria-haspopup="true" aria-expanded="false" title="Ngôn ngữ" data-i18n-title="langTitle" data-i18n-aria="langTitle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="2" y1="12" x2="22" y2="12" />
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+      </svg>
+      <span class="lang-code" id="langCode">VI</span>
+    </button>
+  </div>
 
   <div class="modal-backdrop" id="ultraModal" role="dialog" aria-modal="true" aria-labelledby="ultraModalTitle">
     <div class="modal-card">
@@ -140,29 +156,31 @@
             <line x1="12" y1="17" x2="12.01" y2="17" />
           </svg>
         </div>
-        <h2 class="modal-title" id="ultraModalTitle">Cảnh báo chế độ Hủy diệt</h2>
+        <h2 class="modal-title" id="ultraModalTitle" data-i18n="modalTitle">Cảnh báo chế độ Hủy diệt</h2>
       </div>
       <div class="modal-body">
-        <p>Chế độ này sẽ ép GPU chạy ở mức tải tối đa, có thể gây giật lag nặng, đứng máy tạm thời, nóng máy và hao pin nhanh trên điện thoại hoặc máy tính cấu hình yếu.</p>
-        <div class="modal-specs">Scale 1.75× • 280 bước • 18 lần lặp • AO + SSAA 4×</div>
-        <p>Bạn có chắc chắn muốn kích hoạt chế độ <strong>Hủy diệt</strong> không?</p>
+        <p data-i18n="modalBody">Chế độ này sẽ ép GPU chạy ở mức tải tối đa, có thể gây giật lag nặng, đứng máy tạm thời, nóng máy và hao pin nhanh trên điện thoại hoặc máy tính cấu hình yếu.</p>
+        <div class="modal-specs" data-i18n="modalSpecs">Scale 1.75× • 280 bước • 18 lần lặp • AO + SSAA 4×</div>
+        <p data-i18n-html="modalConfirmText">Bạn có chắc chắn muốn kích hoạt chế độ <strong>Hủy diệt</strong> không?</p>
       </div>
       <div class="modal-actions">
-        <button class="btn-cancel" id="btnUltraCancel" type="button">Hủy bỏ</button>
-        <button class="btn-danger" id="btnUltraConfirm" type="button">Xác nhận kích hoạt</button>
+        <button class="btn-cancel" id="btnUltraCancel" type="button" data-i18n="modalCancel">Hủy bỏ</button>
+        <button class="btn-danger" id="btnUltraConfirm" type="button" data-i18n="modalConfirm">Xác nhận kích hoạt</button>
       </div>
     </div>
   </div>
 
   <div class="error-banner" id="errorBanner">
     <div class="error-card">
-      <h2>Không hỗ trợ WebGL</h2>
-      <p id="errorText">
+      <h2 data-i18n="errorTitle">Không hỗ trợ WebGL</h2>
+      <p id="errorText" data-i18n="errorText">
         Trình duyệt hoặc thiết bị của bạn hiện chưa bật tăng tốc phần cứng WebGL để chạy Volume Shader BM.
       </p>
     </div>
   </div>
 
+  <script src="languages.js"></script>
+  <script src="i18n.js"></script>
   <script src="shader.js"></script>
   <script src="script.js"></script>
 </body>

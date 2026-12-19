@@ -1,5 +1,5 @@
 // script.js — WebGL setup, UI controls, camera and benchmark loop
-// Requires shader.js (VERTEX_SRC, FRAGMENT_SRC) to be loaded first.
+// Requires i18n.js (I18n) and shader.js (VERTEX_SRC, FRAGMENT_SRC) to be loaded first.
 
 (function () {
   const canvas = document.getElementById('glCanvas');
@@ -34,6 +34,8 @@
   } catch (e) {
     gpuValEl.textContent = 'WebGL GPU';
   }
+  // The detected GPU name is not translatable, so stop i18n from overwriting it
+  gpuValEl.removeAttribute('data-i18n');
 
   function compileShader(type, source) {
     const shader = gl.createShader(type);
@@ -61,7 +63,9 @@
     gl.useProgram(program);
   } catch (err) {
     errorBanner.classList.add('show');
-    document.getElementById('errorText').textContent = err.message;
+    const errorTextEl = document.getElementById('errorText');
+    errorTextEl.removeAttribute('data-i18n');
+    errorTextEl.textContent = err.message;
     return;
   }
 
@@ -89,12 +93,12 @@
   const uSSAA = gl.getUniformLocation(program, 'uSSAA');
   const uMorph = gl.getUniformLocation(program, 'uMorph');
 
-  // Presets
+  // Presets (badge/label text comes from languages.js: 'badge.<key>' and 'short.<key>')
   const PRESETS = {
-    light: { label: 'NHẸ', short: 'Light', scale: 0.75, steps: 96, iter: 8, ao: false, ssaa: false },
-    high: { label: 'CAO', short: 'High', scale: 1.0, steps: 144, iter: 10, ao: true, ssaa: false },
-    bm: { label: 'CỰC NẶNG', short: 'BM', scale: 1.25, steps: 180, iter: 12, ao: true, ssaa: false },
-    ultra: { label: 'HỦY DIỆT', short: 'Ultra', scale: 1.75, steps: 280, iter: 18, ao: true, ssaa: true }
+    light: { scale: 0.75, steps: 96, iter: 8, ao: false, ssaa: false },
+    high: { scale: 1.0, steps: 144, iter: 10, ao: true, ssaa: false },
+    bm: { scale: 1.25, steps: 180, iter: 12, ao: true, ssaa: false },
+    ultra: { scale: 1.75, steps: 280, iter: 18, ao: true, ssaa: true }
   };
 
   const state = {
@@ -213,13 +217,9 @@
     presetBtns.forEach(btn => {
       btn.classList.toggle('active', btn.dataset.preset === state.preset);
     });
-    if (PRESETS[state.preset]) {
-      presetBadge.textContent = PRESETS[state.preset].label;
-      loadLabel.textContent = PRESETS[state.preset].short;
-    } else {
-      presetBadge.textContent = 'TÙY CHỈNH';
-      loadLabel.textContent = 'Custom';
-    }
+    const presetKey = PRESETS[state.preset] ? state.preset : 'custom';
+    presetBadge.textContent = I18n.t('badge.' + presetKey);
+    loadLabel.textContent = I18n.t('short.' + presetKey);
   }
 
   function applyPreset(key) {
@@ -337,10 +337,14 @@
 
   btnResetCam.addEventListener('click', resetCamera);
 
+  function updateHudButton() {
+    btnToggleHUD.textContent = I18n.t(state.hudVisible ? 'hideHud' : 'showHud');
+  }
+
   function toggleHUD() {
     state.hudVisible = !state.hudVisible;
     hudStats.style.display = state.hudVisible ? 'flex' : 'none';
-    btnToggleHUD.textContent = state.hudVisible ? 'Ẩn FPS (H)' : 'Hiện FPS (H)';
+    updateHudButton();
   }
 
   btnToggleHUD.addEventListener('click', toggleHUD);
@@ -462,7 +466,14 @@
 
   // Initial setup
   syncUI();
+  updateHudButton();
   resize();
+
+  // Refresh text that is generated in JS whenever the language changes
+  I18n.onChange(() => {
+    syncUI();
+    updateHudButton();
+  });
 
   function render(now) {
     const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) * 0.001));
@@ -514,7 +525,7 @@
       fpsVal.textContent = fps >= 10 ? fps.toFixed(0) : fps.toFixed(1);
       fpsVal.style.color = fps >= 50 ? 'var(--ok)' : fps >= 25 ? 'var(--warn)' : 'var(--hot)';
       msVal.textContent = ms.toFixed(1) + ' ms';
-      scoreVal.textContent = computeScore(fps).toLocaleString('vi-VN');
+      scoreVal.textContent = computeScore(fps).toLocaleString(I18n.getLocale());
 
       fpsHistory.push(fps);
       if (fpsHistory.length > 60) fpsHistory.shift();
