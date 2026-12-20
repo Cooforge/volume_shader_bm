@@ -23,6 +23,7 @@
     <div class="meta-grid">
       <span data-i18n="metaRes">Res</span><span class="meta-val" id="resVal">--</span>
       <span data-i18n="metaScore">Điểm số</span><span class="meta-val" id="scoreVal">--</span>
+      <span data-i18n="metaTier">Hạng</span><button class="tier-chip" id="tierVal" type="button" title="Xem Thang điểm chuẩn (Tier)" data-i18n-title="tierOpenTitle">--</button>
       <span data-i18n="metaGpu">GPU</span><span class="meta-val" id="gpuVal" data-i18n="gpuDetecting">Đang dò...</span>
     </div>
   </div>
@@ -124,6 +125,10 @@
     </label>
 
     <div class="panel-footer">
+      <button class="secondary-btn secondary-btn--tier" id="btnTierScale" type="button" data-i18n="tierScaleBtn">Thang điểm chuẩn (Tier)</button>
+    </div>
+
+    <div class="panel-footer">
       <button class="secondary-btn" id="btnResetCam" type="button" data-i18n="resetCam">Đặt lại góc nhìn</button>
       <button class="secondary-btn" id="btnToggleHUD" type="button">Ẩn FPS (H)</button>
     </div>
@@ -195,6 +200,38 @@
       <div class="modal-actions">
         <button class="btn-cancel" id="btnLimitCancel" type="button" data-i18n="modalCancel">Hủy bỏ</button>
         <button class="btn-danger" id="btnLimitConfirm" type="button" data-i18n="modalConfirm">Xác nhận kích hoạt</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="tierModal" role="dialog" aria-modal="true" aria-labelledby="tierModalTitle">
+    <div class="modal-card modal-card--tier">
+      <div class="modal-header">
+        <div class="modal-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="6" y1="20" x2="6" y2="13" />
+            <line x1="12" y1="20" x2="12" y2="5" />
+            <line x1="18" y1="20" x2="18" y2="9" />
+          </svg>
+        </div>
+        <h2 class="modal-title" id="tierModalTitle" data-i18n="tierModalTitle">Thang điểm chuẩn (Tier)</h2>
+      </div>
+      <div class="modal-body">
+        <div class="tier-summary" id="tierSummary">
+          <div class="tier-summary-main">
+            <span class="tier-score-label" data-i18n="tierYourScore">Điểm của bạn (ổn định)</span>
+            <span class="tier-score-value" id="tierScore">--</span>
+            <span class="tier-summary-name" id="tierSummaryName"></span>
+          </div>
+          <div class="tier-big" id="tierBig">?</div>
+        </div>
+        <!-- Rows are built by script.js from the TIERS list -->
+        <ol class="tier-list" id="tierList"></ol>
+        <p class="tier-note" data-i18n="tierNote">Điểm = megapixel × độ nặng shader × FPS. Hạng được tính theo điểm trung vị trong ~3 giây gần nhất, nên không nhảy liên tục khi FPS dao động.</p>
+        <p class="tier-note tier-note--warn" id="tierCapNote" hidden></p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="btnTierClose" type="button" data-i18n="tierClose">Đóng</button>
       </div>
     </div>
   </div>

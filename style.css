@@ -137,6 +137,7 @@ html, body {
 .meta-grid {
   display: grid;
   grid-template-columns: auto 1fr;
+  align-items: center;
   gap: 2px 8px;
   font-size: 10.5px;
   color: var(--muted);
@@ -149,6 +150,35 @@ html, body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Tier chip in the HUD: tinted by --tier-rgb (set from script.js), opens the benchmark scale */
+.tier-chip {
+  --tier-rgb: 226, 232, 240;
+  justify-self: end;
+  max-width: 100%;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--tier-rgb), 0.55);
+  background: rgba(var(--tier-rgb), 0.16);
+  color: rgb(var(--tier-rgb));
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: background 0.16s ease, transform 0.12s ease;
+}
+
+.tier-chip:hover {
+  background: rgba(var(--tier-rgb), 0.28);
+}
+
+.tier-chip:active {
+  transform: scale(0.97);
 }
 
 /* Top Right Controls */
@@ -596,6 +626,165 @@ input[type="range"]::-moz-range-thumb {
 .modal-card--limit .modal-specs {
   background: rgba(251, 191, 36, 0.08);
   border-color: rgba(251, 191, 36, 0.28);
+  color: #fde68a;
+}
+
+/* Benchmark scale (Tier) dialog: cyan, informational — not a warning */
+.modal-card--tier {
+  border-color: rgba(34, 211, 238, 0.5);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.8), 0 0 40px rgba(34, 211, 238, 0.14);
+}
+
+.modal-card--tier .modal-icon {
+  background: rgba(34, 211, 238, 0.14);
+  border-color: rgba(34, 211, 238, 0.5);
+  color: var(--accent);
+}
+
+.modal-card--tier .modal-title {
+  color: #ecfeff;
+}
+
+.tier-summary {
+  --tier-rgb: 226, 232, 240;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(var(--tier-rgb), 0.1);
+  border: 1px solid rgba(var(--tier-rgb), 0.4);
+}
+
+.tier-summary-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tier-score-label {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.tier-score-value {
+  font-family: var(--mono);
+  font-size: 24px;
+  line-height: 1.15;
+  font-weight: 800;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.tier-summary-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: rgb(var(--tier-rgb));
+}
+
+.tier-big {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  font-family: var(--mono);
+  font-size: 26px;
+  font-weight: 900;
+  color: rgb(var(--tier-rgb));
+  background: rgba(var(--tier-rgb), 0.18);
+  border: 1px solid rgba(var(--tier-rgb), 0.7);
+  text-shadow: 0 0 14px rgba(var(--tier-rgb), 0.6);
+}
+
+.tier-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tier-row {
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(var(--tier-rgb), 0.07);
+  border: 1px solid rgba(var(--tier-rgb), 0.26);
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tier-row.current {
+  background: rgba(var(--tier-rgb), 0.2);
+  border-color: rgb(var(--tier-rgb));
+  box-shadow: 0 0 16px rgba(var(--tier-rgb), 0.3);
+}
+
+.tier-letter {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 800;
+  color: rgb(var(--tier-rgb));
+  background: rgba(var(--tier-rgb), 0.18);
+  border: 1px solid rgba(var(--tier-rgb), 0.55);
+}
+
+.tier-text {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  min-width: 0;
+}
+
+.tier-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.tier-you {
+  display: none;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: rgb(var(--tier-rgb));
+}
+
+.tier-row.current .tier-you {
+  display: inline;
+}
+
+.tier-range {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tier-note {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.tier-note--warn {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(251, 191, 36, 0.09);
+  border: 1px solid rgba(251, 191, 36, 0.3);
   color: #fde68a;
 }
 

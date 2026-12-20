@@ -106,6 +106,23 @@
   // Heavier presets rank higher; those with a warning dialog must be confirmed first
   const LOAD_RANK = { light: 0, high: 1, bm: 2, ultra: 3, limit: 4 };
 
+  // ── Benchmark scale (Tier) ──
+  // Highest tier first. `min` is the lowest "Điểm số" (score) that reaches the tier.
+  // The cut-offs are estimates: tune them here once real devices have been measured.
+  // Tier names live in languages.js as 'tier.<key>'; `rgb` tints the badge in the HUD and the dialog.
+  const TIERS = [
+    { key: 'S', min: 12000, rgb: '192,132,252' },
+    { key: 'A', min: 4000, rgb: '34,211,238' },
+    { key: 'B', min: 1500, rgb: '52,211,153' },
+    { key: 'C', min: 600, rgb: '251,191,36' },
+    { key: 'D', min: 250, rgb: '251,146,60' },
+    { key: 'E', min: 0, rgb: '251,113,133' }
+  ];
+  const TIER_WINDOW = 8;         // samples kept (one per ~350 ms, so ~3 s)
+  const TIER_MIN_SAMPLES = 3;    // samples needed before a tier is shown
+  const TIER_HYSTERESIS = 0.08;  // a border must be crossed by 8% before the tier changes
+  const TIER_CAP_FPS = 57;       // at or above this FPS the score is probably capped by the display refresh rate
+
   const state = {
     preset: 'bm',
     scale: 1.25,
@@ -173,6 +190,8 @@
   const btnResetCam = document.getElementById('btnResetCam');
   const btnToggleHUD = document.getElementById('btnToggleHUD');
   const hintEl = document.getElementById('hint');
+  const tierVal = document.getElementById('tierVal');
+  const btnTierScale = document.getElementById('btnTierScale');
 
   const rngScale = document.getElementById('rngScale');
   const rngSteps = document.getElementById('rngSteps');
@@ -240,8 +259,9 @@
     resize();
   }
 
-  // ── Confirm / Cancel warning dialogs for the heavy presets (Destroyer, Limit) ──
-  function createConfirmModal(modalEl, cancelBtn, confirmBtn, onConfirm, onOpen) {
+  // ── Dialogs: Confirm / Cancel warnings for the heavy presets (Destroyer, Limit) and the Tier scale ──
+  // confirmBtn / onConfirm are optional: a dialog with a single Close button passes it as cancelBtn only.
+  function createModal(modalEl, cancelBtn, confirmBtn, onConfirm, onOpen) {
     let returnFocus = null;
 
     function isOpen() {
@@ -263,21 +283,24 @@
     }
 
     cancelBtn.addEventListener('click', close);
-    confirmBtn.addEventListener('click', () => {
-      close();
-      onConfirm();
-    });
+    if (confirmBtn) {
+      confirmBtn.addEventListener('click', () => {
+        close();
+        if (onConfirm) onConfirm();
+      });
+    }
     // Clicking the dimmed backdrop counts as Cancel
     modalEl.addEventListener('click', (e) => {
       if (e.target === modalEl) close();
     });
     // Keep Tab focus inside the dialog
+    const lastBtn = confirmBtn || cancelBtn;
     modalEl.addEventListener('keydown', (e) => {
       if (e.key !== 'Tab') return;
       if (e.shiftKey && document.activeElement === cancelBtn) {
         e.preventDefault();
-        confirmBtn.focus();
-      } else if (!e.shiftKey && document.activeElement === confirmBtn) {
+        lastBtn.focus();
+      } else if (!e.shiftKey && document.activeElement === lastBtn) {
         e.preventDefault();
         cancelBtn.focus();
       }
@@ -286,7 +309,7 @@
     return { open, close, isOpen };
   }
 
-  const ultraModal = createConfirmModal(
+  const ultraModal = createModal(
     document.getElementById('ultraModal'),
     document.getElementById('btnUltraCancel'),
     document.getElementById('btnUltraConfirm'),
@@ -309,7 +332,7 @@
     limitResEl.textContent = fmt('limitRes', { w: w, h: h, mp: ((w * h) / 1e6).toFixed(1) });
   }
 
-  const limitModal = createConfirmModal(
+  const limitModal = createModal(
     document.getElementById('limitModal'),
     document.getElementById('btnLimitCancel'),
     document.getElementById('btnLimitConfirm'),
@@ -318,6 +341,146 @@
   );
 
   const CONFIRM_MODALS = { ultra: ultraModal, limit: limitModal };
+
+  // ── Benchmark scale (Tier) ──
+  // The score is sampled every ~350 ms. The tier comes from the median of the last few samples
+  // (one hitch can't drag it down) and only changes once a border is clearly crossed.
+  const tierWindow = [];      // { score, fps } samples for the current workload
+  let tierSig = '';
+  let tierIdx = -1;           // index into TIERS; -1 = not measured yet
+  let tierScore = null;       // stable (median) score
+  let tierFps = 0;            // stable (median) FPS
+
+  function median(values) {
+    const s = values.slice().sort((a, b) => a - b);
+    const mid = s.length >> 1;
+    return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+  }
+
+  function rawTierIndex(score) {
+    for (let i = 0; i < TIERS.length; i++) {
+      if (score >= TIERS[i].min) return i;
+    }
+    return TIERS.length - 1;
+  }
+
+  function updateTier(score, fps) {
+    // A different workload makes the older samples meaningless, so start measuring again
+    const sig = [canvas.width, canvas.height, state.steps, state.iter, state.ao, state.ssaa].join('|');
+    if (sig !== tierSig) {
+      tierSig = sig;
+      tierWindow.length = 0;
+    }
+    tierWindow.push({ score: score, fps: fps });
+    if (tierWindow.length > TIER_WINDOW) tierWindow.shift();
+
+    if (tierWindow.length < TIER_MIN_SAMPLES) {
+      tierIdx = -1;
+      tierScore = null;
+      tierFps = 0;
+      return;
+    }
+
+    tierScore = median(tierWindow.map(s => s.score));
+    tierFps = median(tierWindow.map(s => s.fps));
+
+    let idx = rawTierIndex(tierScore);
+    if (tierIdx >= 0 && idx !== tierIdx) {
+      if (idx < tierIdx) {
+        // Moving up: must clear the next tier's border by the margin
+        if (tierScore < TIERS[tierIdx - 1].min * (1 + TIER_HYSTERESIS)) idx = tierIdx;
+      } else if (tierScore >= TIERS[tierIdx].min * (1 - TIER_HYSTERESIS)) {
+        // Moving down: must fall clearly below the current tier's border
+        idx = tierIdx;
+      }
+    }
+    tierIdx = idx;
+  }
+
+  function tierRangeText(i) {
+    const loc = I18n.getLocale();
+    if (i === 0) return '≥ ' + TIERS[0].min.toLocaleString(loc);
+    return TIERS[i].min.toLocaleString(loc) + ' – ' + (TIERS[i - 1].min - 1).toLocaleString(loc);
+  }
+
+  function renderTierHud() {
+    if (tierIdx < 0) {
+      tierVal.textContent = '--';
+      tierVal.style.removeProperty('--tier-rgb');
+      return;
+    }
+    const tier = TIERS[tierIdx];
+    tierVal.textContent = tier.key + ' · ' + I18n.t('tier.' + tier.key);
+    tierVal.style.setProperty('--tier-rgb', tier.rgb);
+  }
+
+  // The dialog rows are built once from TIERS (highest tier on top); renderTierModal only updates them
+  const tierSummaryEl = document.getElementById('tierSummary');
+  const tierScoreEl = document.getElementById('tierScore');
+  const tierSummaryNameEl = document.getElementById('tierSummaryName');
+  const tierBigEl = document.getElementById('tierBig');
+  const tierCapNoteEl = document.getElementById('tierCapNote');
+
+  const tierRows = TIERS.map((tier) => {
+    const li = document.createElement('li');
+    li.className = 'tier-row';
+    li.style.setProperty('--tier-rgb', tier.rgb);
+
+    const letter = document.createElement('span');
+    letter.className = 'tier-letter';
+    letter.textContent = tier.key;
+
+    const text = document.createElement('span');
+    text.className = 'tier-text';
+    const name = document.createElement('span');
+    name.className = 'tier-name';
+    const you = document.createElement('span');
+    you.className = 'tier-you';
+    text.append(name, you);
+
+    const range = document.createElement('span');
+    range.className = 'tier-range';
+
+    li.append(letter, text, range);
+    document.getElementById('tierList').appendChild(li);
+    return { li: li, name: name, you: you, range: range };
+  });
+
+  function renderTierModal() {
+    const measured = tierIdx >= 0;
+    const tier = measured ? TIERS[tierIdx] : null;
+
+    tierSummaryEl.style.setProperty('--tier-rgb', tier ? tier.rgb : '226,232,240');
+    tierScoreEl.textContent = measured ? Math.round(tierScore).toLocaleString(I18n.getLocale()) : '--';
+    tierSummaryNameEl.textContent = tier ? tier.key + ' · ' + I18n.t('tier.' + tier.key) : I18n.t('tierMeasuring');
+    tierBigEl.textContent = tier ? tier.key : '?';
+
+    tierRows.forEach((row, i) => {
+      row.name.textContent = I18n.t('tier.' + TIERS[i].key);
+      row.you.textContent = I18n.t('tierYou');
+      row.range.textContent = tierRangeText(i);
+      row.li.classList.toggle('current', i === tierIdx);
+      if (i === tierIdx) row.li.setAttribute('aria-current', 'true');
+      else row.li.removeAttribute('aria-current');
+    });
+
+    // At the refresh-rate cap the score stops growing, so the tier would read too low
+    tierCapNoteEl.hidden = !(measured && tierFps >= TIER_CAP_FPS);
+    tierCapNoteEl.textContent = fmt('tierCapNote', { fps: TIER_CAP_FPS });
+  }
+
+  const tierModal = createModal(
+    document.getElementById('tierModal'),
+    document.getElementById('btnTierClose'),
+    null,
+    null,
+    renderTierModal
+  );
+
+  const ALL_MODALS = [ultraModal, limitModal, tierModal];
+
+  tierVal.addEventListener('click', () => tierModal.open(tierVal));
+  btnTierScale.addEventListener('click', () => tierModal.open(btnTierScale));
 
   function needsConfirm(target) {
     if (!CONFIRM_MODALS[target] || state.preset === target) return false;
@@ -425,7 +588,7 @@
 
   window.addEventListener('keydown', (e) => {
     // While a warning is showing: Esc cancels, every other shortcut is ignored
-    const openModal = Object.values(CONFIRM_MODALS).find(m => m.isOpen());
+    const openModal = ALL_MODALS.find(m => m.isOpen());
     if (openModal) {
       if (e.key === 'Escape') openModal.close();
       return;
@@ -544,12 +707,16 @@
   syncUI();
   updateHudButton();
   resize();
+  renderTierHud();
+  renderTierModal();
 
   // Refresh text that is generated in JS whenever the language changes
   I18n.onChange(() => {
     syncUI();
     updateHudButton();
     if (limitModal.isOpen()) renderLimitInfo();
+    renderTierHud();
+    renderTierModal();
   });
 
   function render(now) {
@@ -602,7 +769,11 @@
       fpsVal.textContent = fps >= 10 ? fps.toFixed(0) : fps.toFixed(1);
       fpsVal.style.color = fps >= 50 ? 'var(--ok)' : fps >= 25 ? 'var(--warn)' : 'var(--hot)';
       msVal.textContent = ms.toFixed(1) + ' ms';
-      scoreVal.textContent = computeScore(fps).toLocaleString(I18n.getLocale());
+      const score = computeScore(fps);
+      scoreVal.textContent = score.toLocaleString(I18n.getLocale());
+      updateTier(score, fps);
+      renderTierHud();
+      if (tierModal.isOpen()) renderTierModal();
 
       fpsHistory.push(fps);
       if (fpsHistory.length > 60) fpsHistory.shift();
